@@ -41,6 +41,12 @@ h2{font-size:1rem;margin:0 0 10px}
 .day{aspect-ratio:1;border:0;border-radius:6px;font:inherit;font-size:.8rem;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--ink);padding:0}
 .day.we{color:var(--mute)}
 .day.v{color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.day.h{box-shadow:inset 0 -4px 0 #8c8c8c}
+.day.h:not(.v){background:#bdbdbd;color:#23211d;font-weight:700;box-shadow:none}
+.legend .hol i{background:#bdbdbd}
+.frow{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.frow b{min-width:6.5em;font-weight:600}
+.frow span{color:var(--mute)}
 .day.sel{outline:2px solid var(--ink);outline-offset:-2px}
 .day.empty{visibility:hidden}
 .canpick .day:not(.empty){cursor:pointer}
@@ -91,6 +97,12 @@ h2{font-size:1rem;margin:0 0 10px}
   </div>
 
   <div class="card">
+    <h2>Feriados 2027</h2>
+    <div id="feriados"></div>
+    <p class="hint">Fuente: Ley 27.399 (feriados nacionales y días no laborables) y sus reglas de traslado, publicadas en argentina.gob.ar. Las fechas de 2027 están calculadas a partir de esa ley. Al 15/12/2026 el Gobierno no publicó el decreto con los días no laborables con fines turísticos de 2027 ni la decisión sobre el traslado del 20 de noviembre; si se publican, hay que actualizarlos acá.</p>
+  </div>
+
+  <div class="card">
     <h2>Períodos cargados</h2>
     <div class="list" id="list"><div class="empty-note">Todavía no hay nadie cargado.</div></div>
   </div>
@@ -128,6 +140,26 @@ const fmt=s=>{const [y,m,d]=s.split("-");return +d+" "+MESES[+m-1].slice(0,3)};
 const nDias=(a,b)=>Math.round((utc(b)-utc(a))/864e5)+1;
 const addDay=s=>{const t=new Date(utc(s)+864e5);return t.getUTCFullYear()+pad(t.getUTCMonth()+1)+pad(t.getUTCDate())};
 
+const FERIADOS={
+"2027-01-01":"Año Nuevo",
+"2027-02-08":"Carnaval",
+"2027-02-09":"Carnaval",
+"2027-03-24":"Día Nacional de la Memoria por la Verdad y la Justicia",
+"2027-03-25":"Jueves Santo (día no laborable)",
+"2027-03-26":"Viernes Santo",
+"2027-04-02":"Día del Veterano y de los Caídos en la Guerra de Malvinas",
+"2027-05-01":"Día del Trabajador",
+"2027-05-25":"Día de la Revolución de Mayo",
+"2027-06-20":"Paso a la Inmortalidad del Gral. Manuel Belgrano",
+"2027-06-21":"Paso a la Inmortalidad del Gral. Güemes (trasladado del jueves 17 de junio)",
+"2027-07-09":"Día de la Independencia",
+"2027-08-16":"Paso a la Inmortalidad del Gral. San Martín (trasladado del martes 17 de agosto)",
+"2027-10-11":"Día del Respeto a la Diversidad Cultural (trasladado del martes 12 de octubre)",
+"2027-11-20":"Día de la Soberanía Nacional (a confirmar si se traslada al viernes 19 o al lunes 22)",
+"2027-12-08":"Inmaculada Concepción de María",
+"2027-12-25":"Navidad"
+};
+const DSEM=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 let rows=[], me=null, session=null, sb=null, loaded=false;
 
 function setStatus(t){$("status").textContent=t}
@@ -208,6 +240,7 @@ $("add").onclick=async()=>{
 function renderLegend(){
   const box=$("legend");box.textContent="";
   PEOPLE.forEach(p=>{const s=document.createElement("span");s.style.setProperty("--c",p.c);const i=document.createElement("i");s.append(i,p.n);box.append(s)});
+  const h=document.createElement("span");h.className="hol";const hi=document.createElement("i");h.append(hi,"Feriado o día no laborable (gris)");box.append(h);
 }
 function renderCal(){
   const d=$("desde").value,h=$("hasta").value;
@@ -233,6 +266,7 @@ function renderCal(){
         else{const k=100/cs.length;b.style.background="linear-gradient(90deg,"+cs.map((c,i)=>c+" "+(i*k)+"% "+((i+1)*k)+"%").join(",")+")"}
         b.title=who.join(", ");
       }
+      if(FERIADOS[s]){b.classList.add("h");b.title=(b.title?b.title+" · ":"")+"Feriado: "+FERIADOS[s]}
       if(s===d||s===h||(d&&h&&s>d&&s<h))b.classList.add("sel");
       b.onclick=()=>{
         if(!session)return;
@@ -246,6 +280,17 @@ function renderCal(){
     }
     sec.append(g);box.append(sec);
   }
+}
+
+function renderFeriados(){
+  const box=$("feriados");box.textContent="";
+  Object.keys(FERIADOS).sort().forEach(f=>{
+    const r=document.createElement("div");r.className="frow";
+    const [y,m,d]=f.split("-").map(Number);
+    const b=document.createElement("b");b.textContent=DSEM[new Date(Date.UTC(y,m-1,d)).getUTCDay()].slice(0,3)+" "+d+" "+MESES[m-1].slice(0,3);
+    const sp=document.createElement("span");sp.textContent=FERIADOS[f];
+    r.append(b,sp);box.append(r);
+  });
 }
 
 /* ---------- lista ---------- */
@@ -276,7 +321,7 @@ function renderList(){
 /* ---------- inicio ---------- */
 (async()=>{
   try{const s=localStorage.getItem("vac27_me");if(COLOR[s])me=s}catch(e){}
-  renderLegend();renderChips();renderCal();renderWho();
+  renderLegend();renderFeriados();renderChips();renderCal();renderWho();
   if(SUPABASE_URL.indexOf("PEGAR")===0){setStatus("Falta configurar la dirección de Supabase en el archivo (SUPABASE_URL).");return}
   if(!window.supabase){setStatus("No se pudo cargar la conexión. Revisá tu internet y recargá.");return}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
