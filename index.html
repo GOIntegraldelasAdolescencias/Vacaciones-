@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacaciones 2027 — Oficina GOPIA</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--ink:#23211d;--mute:#6f6a60;--line:#e4dfd5;--accent:#2f6f5e}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1a17;--card:#25231f;--ink:#f0ece3;--mute:#a39d90;--line:#3a372f;--accent:#6fc1a9}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:1.5rem;margin:.2em 0 .1em}
+.sub{color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
+h2{font-size:1rem;margin:0 0 10px}
+.btn{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.who{font-size:.88rem;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--c);background:transparent;color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;cursor:pointer;display:flex;align-items:center;gap:7px}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.chip[aria-pressed=true]{background:var(--c);color:#fff;font-weight:600}
+.chip[aria-pressed=true] i{background:#fff}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.form label{font-size:.85rem;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.form input{font:inherit;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-width:0}
+.form .btn{grid-column:1/-1}
+.msg{grid-column:1/-1;font-size:.9rem;min-height:1.2em;color:var(--mute)}
+.msg.err{color:#c0392b}
+.hint{font-size:.85rem;color:var(--mute);margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:.88rem}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--c)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.month h3{font-size:.95rem;margin:0 0 6px;text-transform:capitalize}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dow{font-size:.7rem;color:var(--mute);text-align:center;padding-bottom:2px}
+.day{aspect-ratio:1;border:0;border-radius:6px;font:inherit;font-size:.8rem;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--ink);padding:0}
+.day.we{color:var(--mute)}
+.day.v{color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.day.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.day.empty{visibility:hidden}
+.canpick .day:not(.empty){cursor:pointer}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;border-left:6px solid var(--c);padding:6px 10px;background:var(--bg);border-radius:8px;flex-wrap:wrap}
+.row b{min-width:5.5em}
+.row span{flex:1;color:var(--mute);font-size:.92rem;min-width:10em}
+.row a,.row button{font:inherit;font-size:.82rem;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer;text-decoration:none}
+.row button.sure{background:#c0392b;color:#fff;border-color:#c0392b}
+.empty-note{color:var(--mute)}
+#status{font-size:.85rem;color:var(--mute);margin:0 0 12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:340px}
+.box label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mute);margin-bottom:10px}
+.box input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.box .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Vacaciones 2027</h1>
+      <p class="sub">Cualquiera puede ver el calendario. Para cargar días hay que iniciar sesión.</p>
+    </div>
+    <div class="who" id="who"></div>
+  </div>
+  <div id="status">Cargando…</div>
+
+  <div class="card" id="cargaCard" hidden>
+    <h2>Cargar mis vacaciones</h2>
+    <div class="chips" id="chips"></div>
+    <div class="form" id="form">
+      <label>Desde<input type="date" id="desde" min="2027-01-01" max="2027-12-31"></label>
+      <label>Hasta (inclusive)<input type="date" id="hasta" min="2027-01-01" max="2027-12-31"></label>
+      <div class="msg" id="msg"></div>
+      <button class="btn" id="add" disabled>Agregar vacaciones</button>
+    </div>
+    <p class="hint">También podés tocar un día del calendario para completar “Desde” y otro para “Hasta”. Si tomás dos tandas, cargá cada una por separado.</p>
+  </div>
+
+  <div class="card">
+    <h2>Calendario 2027</h2>
+    <div class="legend" id="legend"></div>
+    <div class="months" id="months"></div>
+  </div>
+
+  <div class="card">
+    <h2>Períodos cargados</h2>
+    <div class="list" id="list"><div class="empty-note">Todavía no hay nadie cargado.</div></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <form class="box" id="loginForm">
+    <h2 id="mt">Iniciar sesión</h2>
+    <label>Email<input type="email" id="em" autocomplete="username" required></label>
+    <label>Contraseña<input type="password" id="pw" autocomplete="current-password" required></label>
+    <div class="msg err" id="lmsg"></div>
+    <div class="acts">
+      <button type="button" class="btn ghost" id="lcancel">Cancelar</button>
+      <button type="submit" class="btn" id="lgo">Entrar</button>
+    </div>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://dlcmqduqojtfznermmqw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kq28z_pnQvoQu-ltnrOpZw_LiKc1wsa";
+
+const PEOPLE=[
+ {n:"Paula",c:"#d6455d"},{n:"Danilo",c:"#2f80ed"},{n:"Ana",c:"#2ba36b"},
+ {n:"Adriana",c:"#e08a2e"},{n:"Guadalupe",c:"#9b51e0"},{n:"Bernardo",c:"#12899c"},{n:"Santiago",c:"#8a6a3c"}
+];
+const COLOR=Object.fromEntries(PEOPLE.map(p=>[p.n,p.c]));
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const iso=(y,m,d)=>y+"-"+pad(m+1)+"-"+pad(d);
+const utc=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)};
+const fmt=s=>{const [y,m,d]=s.split("-");return +d+" "+MESES[+m-1].slice(0,3)};
+const nDias=(a,b)=>Math.round((utc(b)-utc(a))/864e5)+1;
+const addDay=s=>{const t=new Date(utc(s)+864e5);return t.getUTCFullYear()+pad(t.getUTCMonth()+1)+pad(t.getUTCDate())};
+
+let rows=[], me=null, session=null, sb=null, loaded=false;
+
+function setStatus(t){$("status").textContent=t}
+
+/* ---------- sesión ---------- */
+function renderWho(){
+  const box=$("who");box.textContent="";
+  if(session){
+    const s=document.createElement("span");s.textContent="Sesión: "+(session.user.email||"");
+    const b=document.createElement("button");b.className="btn ghost";b.textContent="Cerrar sesión";
+    b.onclick=async()=>{await sb.auth.signOut()};
+    box.append(s,b);
+  }else{
+    const b=document.createElement("button");b.className="btn";b.textContent="Iniciar sesión para cargar";
+    b.onclick=()=>{$("lmsg").textContent="";$("modal").classList.add("on");$("em").focus()};
+    box.append(b);
+  }
+  $("cargaCard").hidden=!session;
+  $("months").classList.toggle("canpick",!!session);
+  renderList();validate();
+}
+$("lcancel").onclick=()=>$("modal").classList.remove("on");
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  $("lgo").disabled=true;$("lmsg").textContent="";
+  const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  $("lgo").disabled=false;
+  if(error){$("lmsg").textContent="No se pudo ingresar. Revisá el email y la contraseña.";return}
+  $("pw").value="";$("modal").classList.remove("on");
+};
+
+/* ---------- datos ---------- */
+async function load(){
+  const {data,error}=await sb.from("vacaciones").select("id,persona,desde,hasta").order("desde");
+  if(error){setStatus("No se pudieron leer los datos. Probá recargar la página.");return}
+  rows=(data||[]).filter(r=>r.persona&&r.desde&&r.hasta);
+  loaded=true;
+  setStatus(rows.length?"Actualizado "+new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}):"Todavía no hay vacaciones cargadas.");
+  renderList();renderCal();
+}
+let t=null;const reload=()=>{clearTimeout(t);t=setTimeout(load,250)};
+
+/* ---------- formulario ---------- */
+function renderChips(){
+  const box=$("chips");box.textContent="";
+  PEOPLE.forEach(p=>{
+    const b=document.createElement("button");b.className="chip";b.style.setProperty("--c",p.c);
+    b.setAttribute("aria-pressed",me===p.n);
+    const i=document.createElement("i");b.append(i,p.n);
+    b.onclick=()=>{me=p.n;try{localStorage.setItem("vac27_me",me)}catch(e){}renderChips();validate()};
+    box.append(b);
+  });
+}
+function validate(){
+  const d=$("desde").value,h=$("hasta").value,m=$("msg");
+  m.className="msg";m.textContent="";
+  let ok=!!session&&!!me&&!!d&&!!h;
+  if(d&&h&&h<d){ok=false;m.className="msg err";m.textContent="“Hasta” no puede ser anterior a “Desde”."}
+  else if(ok){m.textContent=me+": "+nDias(d,h)+" día(s) corridos, del "+fmt(d)+" al "+fmt(h)+"."}
+  else if(session&&!me){m.textContent="Elegí tu nombre."}
+  $("add").disabled=!ok;
+  renderCal();
+}
+$("desde").addEventListener("input",()=>{if($("hasta").value&&$("hasta").value<$("desde").value)$("hasta").value="";validate()});
+$("hasta").addEventListener("input",validate);
+$("add").onclick=async()=>{
+  const d=$("desde").value,h=$("hasta").value;
+  if(!session||!me||!d||!h||h<d)return;
+  $("add").disabled=true;
+  const {error}=await sb.from("vacaciones").insert({persona:me,desde:d,hasta:h});
+  if(error){$("msg").className="msg err";$("msg").textContent="No se pudo guardar. Probá de nuevo.";$("add").disabled=false;return}
+  $("desde").value="";$("hasta").value="";validate();
+  $("msg").textContent="Listo, quedó cargado.";
+  load();
+};
+
+/* ---------- calendario ---------- */
+function renderLegend(){
+  const box=$("legend");box.textContent="";
+  PEOPLE.forEach(p=>{const s=document.createElement("span");s.style.setProperty("--c",p.c);const i=document.createElement("i");s.append(i,p.n);box.append(s)});
+}
+function renderCal(){
+  const d=$("desde").value,h=$("hasta").value;
+  const box=$("months");box.textContent="";
+  for(let m=0;m<12;m++){
+    const sec=document.createElement("div");sec.className="month";
+    const ti=document.createElement("h3");ti.textContent=MESES[m];sec.append(ti);
+    const g=document.createElement("div");g.className="grid";
+    ["L","M","M","J","V","S","D"].forEach(x=>{const e=document.createElement("div");e.className="dow";e.textContent=x;g.append(e)});
+    const first=(new Date(Date.UTC(2027,m,1)).getUTCDay()+6)%7;
+    const len=new Date(Date.UTC(2027,m+1,0)).getUTCDate();
+    for(let i=0;i<first;i++){const e=document.createElement("div");e.className="day empty";g.append(e)}
+    for(let day=1;day<=len;day++){
+      const s=iso(2027,m,day);
+      const who=[...new Set(rows.filter(r=>r.desde<=s&&s<=r.hasta).map(r=>r.persona))];
+      const b=document.createElement("button");b.type="button";
+      b.className="day";b.textContent=day;
+      const dow=(first+day-1)%7;if(dow>=5)b.classList.add("we");
+      if(who.length){
+        b.classList.add("v");
+        const cs=who.map(w=>COLOR[w]||"#777");
+        if(cs.length==1)b.style.background=cs[0];
+        else{const k=100/cs.length;b.style.background="linear-gradient(90deg,"+cs.map((c,i)=>c+" "+(i*k)+"% "+((i+1)*k)+"%").join(",")+")"}
+        b.title=who.join(", ");
+      }
+      if(s===d||s===h||(d&&h&&s>d&&s<h))b.classList.add("sel");
+      b.onclick=()=>{
+        if(!session)return;
+        const D=$("desde"),H=$("hasta");
+        if(!D.value||(D.value&&H.value)){D.value=s;H.value=""}
+        else if(s<D.value){D.value=s}
+        else H.value=s;
+        validate();
+      };
+      g.append(b);
+    }
+    sec.append(g);box.append(sec);
+  }
+}
+
+/* ---------- lista ---------- */
+function renderList(){
+  const box=$("list");box.textContent="";
+  if(!rows.length){const e=document.createElement("div");e.className="empty-note";e.textContent="Todavía no hay nadie cargado.";box.append(e);return}
+  [...rows].sort((a,b)=>a.desde.localeCompare(b.desde)||a.persona.localeCompare(b.persona)).forEach(r=>{
+    const row=document.createElement("div");row.className="row";row.style.setProperty("--c",COLOR[r.persona]||"#777");
+    const n=document.createElement("b");n.textContent=r.persona;
+    const s=document.createElement("span");s.textContent=fmt(r.desde)+" → "+fmt(r.hasta)+" · "+nDias(r.desde,r.hasta)+" días";
+    const g=document.createElement("a");g.textContent="Google Calendar";g.target="_blank";g.rel="noopener";
+    g.href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Vacaciones "+r.persona)+"&dates="+r.desde.replaceAll("-","")+"/"+addDay(r.hasta);
+    row.append(n,s,g);
+    if(session){
+      const x=document.createElement("button");x.textContent="Quitar";
+      x.onclick=async()=>{
+        if(!x.classList.contains("sure")){x.classList.add("sure");x.textContent="¿Seguro?";setTimeout(()=>{x.classList.remove("sure");x.textContent="Quitar"},3500);return}
+        const {error}=await sb.from("vacaciones").delete().eq("id",r.id);
+        if(error){setStatus("No se pudo quitar. Probá de nuevo.");return}
+        load();
+      };
+      row.append(x);
+    }
+    box.append(row);
+  });
+}
+
+/* ---------- inicio ---------- */
+(async()=>{
+  try{const s=localStorage.getItem("vac27_me");if(COLOR[s])me=s}catch(e){}
+  renderLegend();renderChips();renderCal();renderWho();
+  if(SUPABASE_URL.indexOf("PEGAR")===0){setStatus("Falta configurar la dirección de Supabase en el archivo (SUPABASE_URL).");return}
+  if(!window.supabase){setStatus("No se pudo cargar la conexión. Revisá tu internet y recargá.");return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data}=await sb.auth.getSession();
+  session=data.session;
+  sb.auth.onAuthStateChange((_e,s)=>{session=s;renderWho()});
+  renderWho();
+  await load();
+  sb.channel("vacaciones-cambios").on("postgres_changes",{event:"*",schema:"public",table:"vacaciones"},reload).subscribe();
+})();
+</script>
+</body>
+</html>
