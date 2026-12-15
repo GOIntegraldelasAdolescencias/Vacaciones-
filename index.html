@@ -155,14 +155,14 @@ $("loginForm").onsubmit=async e=>{
   $("lgo").disabled=true;$("lmsg").textContent="";
   const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
   $("lgo").disabled=false;
-  if(error){$("lmsg").textContent="No se pudo ingresar. Revisá el email y la contraseña.";return}
+  if(error){$("lmsg").textContent="No se pudo ingresar. Error: "+(error.message||"");return}
   $("pw").value="";$("modal").classList.remove("on");
 };
 
 /* ---------- datos ---------- */
 async function load(){
   const {data,error}=await sb.from("vacaciones").select("id,persona,desde,hasta").order("desde");
-  if(error){setStatus("No se pudieron leer los datos. Probá recargar la página.");return}
+  if(error){setStatus("No se pudieron leer los datos. Error: "+(error.message||"")+(error.code?" (código "+error.code+")":""));return}
   rows=(data||[]).filter(r=>r.persona&&r.desde&&r.hasta);
   loaded=true;
   setStatus(rows.length?"Actualizado "+new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}):"Todavía no hay vacaciones cargadas.");
@@ -198,7 +198,7 @@ $("add").onclick=async()=>{
   if(!session||!me||!d||!h||h<d)return;
   $("add").disabled=true;
   const {error}=await sb.from("vacaciones").insert({persona:me,desde:d,hasta:h});
-  if(error){$("msg").className="msg err";$("msg").textContent="No se pudo guardar. Probá de nuevo.";$("add").disabled=false;return}
+  if(error){$("msg").className="msg err";$("msg").textContent="No se pudo guardar. Error: "+(error.message||"")+(error.code?" (código "+error.code+")":"")+(error.details?" · "+error.details:"")+(error.hint?" · "+error.hint:"");$("add").disabled=false;return}
   $("desde").value="";$("hasta").value="";validate();
   $("msg").textContent="Listo, quedó cargado.";
   load();
